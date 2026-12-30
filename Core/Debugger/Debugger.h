@@ -84,6 +84,10 @@ private:
 
 	DebugControllerState _inputOverrides[8] = {};
 
+	//Family BASIC keyboard keys to hold, in the order of FamilyBasicKeyboard::Buttons
+	static constexpr uint32_t KeyboardKeyCount = 72;
+	uint8_t _keyboardOverride[KeyboardKeyCount] = {};
+
 	bool _waitForBreakResume = false;
 	
 	void Reset();
@@ -172,6 +176,7 @@ public:
 
 	void SetInputOverrides(uint32_t index, DebugControllerState state);
 	void GetAvailableInputOverrides(uint8_t* availableIndexes);
+	bool SetKeyboardOverride(uint8_t* keys, uint32_t keyCount);
 	
 	void Log(string message);
 	string GetLog();

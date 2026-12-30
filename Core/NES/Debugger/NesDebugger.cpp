@@ -532,6 +532,20 @@ void NesDebugger::GetRomHeader(uint8_t* headerData, uint32_t& size)
 	memcpy(headerData, &header, sizeof(NesHeader));
 }
 
+void NesDebugger::ProcessKeyboardOverride(const uint8_t* keys, uint32_t keyCount)
+{
+	vector<shared_ptr<BaseControlDevice>> devices = _console->GetControlManager()->GetControlDevices();
+	for(shared_ptr<BaseControlDevice>& device : devices) {
+		if(device->GetControllerType() == ControllerType::FamilyBasicKeyboard) {
+			for(uint32_t i = 0; i < keyCount; i++) {
+				if(keys[i]) {
+					device->SetBit(i);
+				}
+			}
+		}
+	}
+}
+
 void NesDebugger::ProcessInputOverrides(DebugControllerState inputOverrides[8])
 {
 	BaseControlManager* controlManager = _console->GetControlManager();

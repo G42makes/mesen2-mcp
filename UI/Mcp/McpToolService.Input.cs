@@ -23,6 +23,19 @@ namespace Mesen.Mcp
 		private static readonly string[] ButtonNames = { "a", "b", "x", "y", "l", "r", "up", "down", "left", "right", "select", "start", "u", "d" };
 		private static readonly string[] MaskButtonOrder = { "a", "b", "x", "y", "l", "r", "up", "down", "left", "right", "select", "start" };
 
+		/// <summary>Key names of set_keyboard, in the order of FamilyBasicKeyboard::Buttons in the core.</summary>
+		private static readonly string[] KeyboardKeyNames = {
+			"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z",
+			"0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+			"return", "space", "del", "ins", "esc",
+			"ctrl", "rshift", "lshift",
+			"rbracket", "lbracket",
+			"up", "down", "left", "right",
+			"dot", "comma", "colon", "semicolon", "underscore", "slash", "minus", "caret",
+			"f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8",
+			"yen", "stop", "at", "grph", "clrhome", "kana"
+		};
+
 		private sealed class InputSegment
 		{
 			public int Frames;
@@ -54,6 +67,17 @@ namespace Mesen.Mcp
 					("turbo", BooleanSchema("Run without the frame limiter"), false)
 				),
 				ToolSetInputEx);
+
+			AddTool(tools, "set_keyboard",
+				"Hold keys of the Family BASIC keyboard (NES/Famicom). keys lists all keys to hold and replaces the previous list; an empty list releases them. " +
+				"With frames the keys are held for exactly that many frames (the call advances them) and then released. " +
+				"Fails if the ROM does not use this keyboard (NES 2.0 header byte 15 = 0x23). Not included in record_input recordings. Keys: " + string.Join(" ", KeyboardKeyNames) + ".",
+				ObjectSchema(
+					("keys", StringArraySchema("Key names to hold"), true),
+					("frames", IntegerSchema("Hold for this many frames, then release"), false),
+					("turbo", BooleanSchema("Run without the frame limiter"), false)
+				),
+				ToolSetKeyboard);
 
 			AddTool(tools, "play_input",
 				"Play a frame-exact input sequence: sequence is [{frames, buttons:[..], port?, ports?:{\"0\":[..],\"1\":[..]}}]. Each segment sets the buttons (an empty list releases) and advances exactly `frames` frames. " +
@@ -268,6 +292,52 @@ namespace Mesen.Mcp
 				outcome = RunFrames(cpu, count, GetOptionalInt(args, "timeoutMs") ?? DefaultTimeoutMs(count, turbo));
 			}
 			ClearInputPort(port);
+			JsonObject node = BuildStepResponse(cpu, outcome);
+			node["heldFrames"] = count;
+			node["released"] = true;
+			return Json(node, outcome.StopReason == "timeout");
+		}
+
+		private static void ReleaseKeyboard()
+		{
+			DebugApi.SetKeyboardOverride(Array.Empty<byte>(), 0);
+		}
+
+		private McpToolResult ToolSetKeyboard(JsonElement args)
+		{
+			List<string> names = GetStringList(args, "keys") ?? throw new InvalidOperationException("keys is required.");
+			byte[] keys = new byte[KeyboardKeyNames.Length];
+			foreach(string name in names) {
+				int index = Array.IndexOf(KeyboardKeyNames, name.ToLowerInvariant());
+				if(index < 0) {
+					throw new InvalidOperationException($"Unknown key '{name}'. Valid: {string.Join(", ", KeyboardKeyNames)}.");
+				}
+				keys[index] = 1;
+			}
+
+			EnsureDebuggerInitialized();
+			if(!DebugApi.SetKeyboardOverride(keys, (uint)keys.Length)) {
+				ReleaseKeyboard();
+				throw new McpToolException("no_keyboard", "The loaded ROM does not use the Family BASIC keyboard.");
+			}
+
+			int? frames = GetOptionalInt(args, "frames");
+			if(frames == null) {
+				return McpToolResult.Text(names.Count == 0 ? "All keys released." : $"Holding {string.Join(", ", names)}.");
+			}
+
+			CpuType cpu = GetPrimaryCpuType();
+			int count = Math.Clamp(frames.Value, 1, MaxFramesPerCall);
+			bool turbo = ResolveTurbo(args);
+			StepOutcome outcome;
+			try {
+				EnsurePaused(2000);
+				using(BeginTurbo(turbo)) {
+					outcome = RunFrames(cpu, count, DefaultTimeoutMs(count, turbo));
+				}
+			} finally {
+				ReleaseKeyboard();
+			}
 			JsonObject node = BuildStepResponse(cpu, outcome);
 			node["heldFrames"] = count;
 			node["released"] = true;

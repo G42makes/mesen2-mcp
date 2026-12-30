@@ -45,7 +45,8 @@ The following tool names must remain stable for compatibility:
 ### Input
 - `get_input(port=0)`
 - `set_input(port=0, input)`
-- `clear_input(port?)`
+- `clear_input(port?)` (without `port` it also releases `set_keyboard` keys)
+- `set_keyboard(keys, frames?, turbo?)`: Family BASIC keyboard, error code `no_keyboard` when the ROM does not use it
 
 ### Scripting / Misc
 - `load_script(code, name?)`

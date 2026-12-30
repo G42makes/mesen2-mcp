@@ -227,6 +227,7 @@ namespace Mesen.Interop
 		
 		[DllImport(DllPath)] public static extern void SetInputOverrides(UInt32 index, DebugControllerState state);
 		[DllImport(DllPath)] private static extern void GetAvailableInputOverrides([In, Out] byte[] availableIndexes);
+		[DllImport(DllPath)] [return: MarshalAs(UnmanagedType.I1)] public static extern bool SetKeyboardOverride([In] byte[] keys, UInt32 keyCount);
 		
 		public static List<int> GetAvailableInputOverrides()
 		{

@@ -40,7 +40,7 @@ CATEGORIES = [
         "take_screenshot", "get_ppu_state", "get_dma_state", "get_oam", "get_tilemap_info", "get_tilemap_size",
         "get_palette_info"]),
     ("Input", [
-        "get_input", "set_input", "clear_input", "play_input", "record_input", "play_input_file"]),
+        "get_input", "set_input", "set_keyboard", "clear_input", "play_input", "record_input", "play_input_file"]),
     ("TAS session and movie", [
         "tas_new", "tas_status", "tas_set_mode", "tas_get_input", "tas_edit", "tas_seek", "tas_play", "tas_step",
         "tas_lag_log", "tas_greenzone", "tas_verify"]),

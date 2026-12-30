@@ -79,6 +79,7 @@ public:
 	void ProcessPpuCycle();
 
 	void ProcessInputOverrides(DebugControllerState inputOverrides[8]) override;
+	void ProcessKeyboardOverride(const uint8_t* keys, uint32_t keyCount) override;
 
 	void Run() override;
 	void Step(int32_t stepCount, StepType type) override;
