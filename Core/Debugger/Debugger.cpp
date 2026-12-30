@@ -591,6 +591,7 @@ void Debugger::ProcessEvent(EventType type, std::optional<CpuType> cpuTypeOpt)
 
 		case EventType::InputPolled:
 			_debuggers[(int)evtCpuType].Debugger->ProcessInputOverrides(_inputOverrides);
+			_debuggers[(int)evtCpuType].Debugger->ProcessKeyboardOverride(_keyboardOverride, KeyboardKeyCount);
 			break;
 
 		case EventType::StartFrame: {
@@ -1034,6 +1035,15 @@ void Debugger::SetBreakpoints(Breakpoint breakpoints[], uint32_t length)
 void Debugger::SetInputOverrides(uint32_t index, DebugControllerState state)
 {
 	_inputOverrides[index] = state;
+}
+
+//Returns false when the console has no Family BASIC keyboard, i.e. when the keys have no effect
+bool Debugger::SetKeyboardOverride(uint8_t* keys, uint32_t keyCount)
+{
+	for(uint32_t i = 0; i < KeyboardKeyCount; i++) {
+		_keyboardOverride[i] = i < keyCount ? keys[i] : 0;
+	}
+	return _console->GetControlManager()->HasControlDevice(ControllerType::FamilyBasicKeyboard);
 }
 
 void Debugger::GetAvailableInputOverrides(uint8_t* availableIndexes)

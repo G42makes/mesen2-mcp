@@ -526,6 +526,7 @@ namespace Mesen.Mcp
 			for(int i = 0; i < 8; i++) {
 				ClearInputPort(i);
 			}
+			ReleaseKeyboard();
 			return McpToolResult.Text("Input overrides cleared for all ports.");
 		}
 

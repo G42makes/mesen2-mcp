@@ -89,6 +89,7 @@ extern "C"
 	
 	DllExport void __stdcall SetInputOverrides(uint32_t index, DebugControllerState state) { WithDebugger(void, SetInputOverrides(index, state)); }
 	DllExport void __stdcall GetAvailableInputOverrides(uint8_t* availableIndexes) { WithDebugger(void, GetAvailableInputOverrides(availableIndexes)); }
+	DllExport bool __stdcall SetKeyboardOverride(uint8_t* keys, uint32_t keyCount) { return WithDebugger(bool, SetKeyboardOverride(keys, keyCount)); }
 	
 	DllExport void __stdcall GetTokenList(CpuType cpuType, char* tokenList) { WithDebugger(void, GetTokenList(cpuType, tokenList)); }
 	DllExport int64_t __stdcall EvaluateExpression(const char* expression, CpuType cpuType, EvalResultType* resultType, bool useCache) { return WithDebugger(int64_t, EvaluateExpression(expression, cpuType, *resultType, useCache)); }

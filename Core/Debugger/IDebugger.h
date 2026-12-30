@@ -57,6 +57,7 @@ public:
 
 	virtual void ProcessInterrupt(uint32_t originalPc, uint32_t currentPc, bool forNmi) {}
 	virtual void ProcessInputOverrides(DebugControllerState inputOverrides[8]) {}
+	virtual void ProcessKeyboardOverride(const uint8_t* keys, uint32_t keyCount) {}
 
 	virtual void DrawPartialFrame() { }
 
